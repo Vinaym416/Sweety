@@ -21,6 +21,6 @@ export default function AppShell({ children }) {
         </main>
       </div>
       <FloatingActionButton />
-      <MobileTabBar onLogout={handleLogout}/>
+      <MobileTabBar />
     </div>);
 }

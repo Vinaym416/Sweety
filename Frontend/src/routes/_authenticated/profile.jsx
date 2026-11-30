@@ -1,5 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { Mail, User } from 'lucide-react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { LogOut, Mail, User } from 'lucide-react';
+import Button from '@/components/common/Button';
 import PageHeader from '@/components/common/PageHeader';
 import { useAuth } from '@/context/AuthContext';
 export const Route = createFileRoute('/_authenticated/profile')({
@@ -16,7 +17,12 @@ export const Route = createFileRoute('/_authenticated/profile')({
     component: ProfilePage,
 });
 function ProfilePage() {
-    const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  async function handleLogout() {
+    await logout();
+    navigate({ to: '/login', replace: true });
+  }
     const initials = user.fullName
         .split(' ')
         .map((p) => p[0])
@@ -47,6 +53,12 @@ function ProfilePage() {
             <dd className="min-w-0 truncate text-sm font-medium text-foreground">{user.email}</dd>
           </div>
         </dl>
+        <div className="mt-2 border-t border-border pt-5 lg:hidden">
+          <Button variant="dangerGhost" onClick={handleLogout}>
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            Log out
+          </Button>
+        </div>
       </div>
     </>);
 }

@@ -9,25 +9,29 @@ export default function Sidebar({ user, onLogout }) {
         <Logo />
       </div>
       <nav aria-label="Main" className="flex-1 space-y-1 px-3">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (<Link key={to} to={to} className={`${linkBase} text-muted-foreground hover:translate-x-0.5 hover:bg-card hover:text-foreground`} activeProps={{
+        {NAV_ITEMS.filter(({ to }) => to !== '/profile').map(({ to, label, icon: Icon }) => (<Link key={to} to={to} className={`${linkBase} text-muted-foreground hover:translate-x-0.5 hover:bg-card hover:text-foreground`} activeProps={{
                 className: `${linkBase} bg-card text-primary shadow-sm before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-linear-to-b before:from-primary before:to-secondary`,
             }}>
             <Icon className="h-5 w-5" aria-hidden="true"/>
             {label}
           </Link>))}
+      </nav>
+      <div className="px-3 pb-2">
         <button type="button" onClick={onLogout} className={`${linkBase} w-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive`}>
           <LogOut className="h-5 w-5" aria-hidden="true"/>
           Logout
         </button>
-      </nav>
-      {user && (<div className="m-3 flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-xs">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-secondary text-sm font-bold text-primary-foreground">
-            {user.fullName.charAt(0).toUpperCase()}
-          </span>
-          <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">{user.fullName}</p>
-          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          </div>
+      </div>
+      {user && (<div className="m-3 rounded-2xl border border-border bg-card p-2 shadow-xs">
+          <Link to="/profile" aria-label={`Open profile for ${user.fullName}`} className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted/70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-secondary text-sm font-bold text-primary-foreground">
+              {user.fullName.charAt(0).toUpperCase()}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-foreground">{user.fullName}</span>
+              <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+            </span>
+          </Link>
         </div>)}
     </aside>);
 }

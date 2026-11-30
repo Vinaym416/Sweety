@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { CalendarDays, ChevronDown, LogOut } from 'lucide-react';
+import { CalendarDays, ChevronDown } from 'lucide-react';
 import Logo from '@/components/common/Logo';
 import DateSelector from '@/components/readings/DateSelector';
 import { useSelectedDate } from '@/context/SelectedDateContext';
@@ -33,15 +33,11 @@ export function MobileTopBar() {
         </div>)}
     </header>);
 }
-export function MobileTabBar({ onLogout }) {
+export function MobileTabBar() {
     return (<nav aria-label="Main" className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-sm rounded-[1.75rem] border border-border/70 bg-card/80 p-1.5 shadow-2xl shadow-primary/15 backdrop-blur-xl lg:hidden">
       {NAV_ITEMS.map(({ to, label, icon: Icon }) => (<Link key={to} to={to} className={`${tabBase} text-muted-foreground hover:bg-muted/70 hover:text-foreground`} activeProps={{ className: `${tabBase} bg-primary-soft text-primary shadow-inner` }}>
           <Icon className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true"/>
           {label}
         </Link>))}
-      <button type="button" onClick={onLogout} aria-label="Logout" className={`${tabBase} text-muted-foreground hover:bg-destructive/10 hover:text-destructive`}>
-        <LogOut className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true"/>
-        Logout
-      </button>
     </nav>);
 }

@@ -72,14 +72,14 @@ function DashboardPage() {
           <div className="min-w-0">
             <p className="text-sm font-medium opacity-80">Good to see you</p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Welcome, {firstName}</h1>
-            <p className="mt-2 inline-flex items-center gap-1.5 text-sm opacity-90">
-              <CalendarDays className="h-4 w-4" aria-hidden="true"/>
+            <p className="mt-2 inline-flex items-center gap-1.5 text-sm opacity-90 ">
+              <CalendarDays className="h-4 w-4 " aria-hidden="true"/>
               {formatLongDate(selectedDate)}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-card p-2 text-foreground shadow-lg">
-            <DateSelector value={selectedDate} onChange={setSelectedDate}/>
-            <Button onClick={() => openAdd()} disabled={dayFull} title={dayFull ? 'All four slots are filled' : undefined}>
+          <div className=" flex-wrap items-center gap-2 rounded-2xl bg-card p-2 text-foreground shadow-lg hidden lg:inline-flex">
+            <DateSelector  className="hidden lg:inline-flex" value={selectedDate} onChange={setSelectedDate}/>
+            <Button className="hidden lg:inline-flex" onClick={() => openAdd()} disabled={dayFull} title={dayFull ? 'All four slots are filled' : undefined}>
               <Plus className="h-4 w-4"/> Add reading
             </Button>
           </div>

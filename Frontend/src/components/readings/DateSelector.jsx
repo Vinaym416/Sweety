@@ -1,8 +1,9 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from '@/components/common/Button';
 import { fieldClass } from '@/components/common/fieldStyles';
+import { cn } from '@/lib/utils';
 import { addDays, isValidISODate, todayISO } from '@/utils/date';
-export default function DateSelector({ value, onChange, id = 'selected-date' }) {
+export default function DateSelector({ value, onChange, id = 'selected-date', className }) {
     const today = todayISO();
     const isToday = value >= today;
     function handleInput(e) {
@@ -10,7 +11,7 @@ export default function DateSelector({ value, onChange, id = 'selected-date' }) 
         if (isValidISODate(next) && next <= today)
             onChange(next);
     }
-    return (<div className="flex items-center gap-2">
+    return (<div className={cn('flex items-center gap-2', className)}>
       <label htmlFor={id} className="sr-only">
         Select date
       </label>
