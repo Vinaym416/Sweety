@@ -1,6 +1,7 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import AuthCard from '@/components/auth/AuthCard';
+import FullPageLoader from '@/components/common/FullPageLoader';
 import LoginForm from '@/components/auth/LoginForm';
 import { useAuth } from '@/context/AuthContext';
 export const Route = createFileRoute('/login')({
@@ -23,6 +24,8 @@ export function LoginPage() {
         if (ready && user)
             navigate({ to: '/dashboard', replace: true });
     }, [ready, user, navigate]);
+    if (!ready || user)
+      return <FullPageLoader />;
     return (<AuthCard title="Welcome back" subtitle="Log in to see your glucose readings." footer={<>
           Don&apos;t have an account?{' '}
           <Link to="/register" className="font-medium text-primary hover:underline">
@@ -30,8 +33,5 @@ export function LoginPage() {
           </Link>
         </>}>
       <LoginForm onSubmit={login}/>
-      <p className="mt-5 rounded-xl bg-primary-soft px-3.5 py-2.5 text-xs text-accent-foreground">
-        Demo account: <strong>demo@sweety.app</strong> / <strong>password123</strong>
-      </p>
     </AuthCard>);
 }

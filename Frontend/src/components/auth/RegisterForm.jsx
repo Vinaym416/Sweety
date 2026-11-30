@@ -41,7 +41,7 @@ export default function RegisterForm({ onSubmit }) {
       <Alert>{formError}</Alert>
       <TextField id="reg-name" label="Full name" autoComplete="name" placeholder="Jane Doe" value={values.fullName} onChange={update('fullName')} error={errors.fullName}/>
       <TextField id="reg-email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={update('email')} error={errors.email}/>
-      <TextField id="reg-password" label="Password" type="password" autoComplete="new-password" placeholder="At least 6 characters" value={values.password} onChange={update('password')} error={errors.password}/>
+    <TextField id="reg-password" label="Password" type="password" autoComplete="new-password" placeholder="6 to 72 characters" value={values.password} onChange={update('password')} error={errors.password}/>
       <TextField id="reg-confirm" label="Confirm password" type="password" autoComplete="new-password" placeholder="Repeat your password" value={values.confirmPassword} onChange={update('confirmPassword')} error={errors.confirmPassword}/>
       <Button type="submit" className="w-full" loading={submitting}>
         Register

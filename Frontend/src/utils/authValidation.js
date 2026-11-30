@@ -14,6 +14,8 @@ export function validateLogin({ email, password }) {
         errors.email = e;
     if (!password)
         errors.password = 'Password is required.';
+    else if (password.length > 72)
+        errors.password = 'Password must be 72 characters or fewer.';
     return errors;
 }
 export function validateRegister({ fullName, email, password, confirmPassword }) {
@@ -32,8 +34,8 @@ export function validateRegister({ fullName, email, password, confirmPassword })
         errors.password = 'Password is required.';
     else if (password.length < 6)
         errors.password = 'Password must be at least 6 characters.';
-    else if (password.length > 128)
-        errors.password = 'Password must be under 128 characters.';
+    else if (password.length > 72)
+        errors.password = 'Password must be 72 characters or fewer.';
     if (!confirmPassword)
         errors.confirmPassword = 'Please confirm your password.';
     else if (password && confirmPassword !== password)

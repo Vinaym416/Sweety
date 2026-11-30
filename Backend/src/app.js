@@ -1,19 +1,30 @@
 import cors from "cors";
 import express from "express";
 import { pool } from "./config/database.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());
+app.use("/auth", authRoutes);
 
-app.get("/api/health", async (_req, res) => {
+app.get("/health", async (_req, res) => {
 	try {
 		const { rows } = await pool.query("SELECT NOW() AS time");
 		res.json({ status: "ok", database: "connected", time: rows[0].time });
 	} catch {
 		res.status(503).json({ status: "error", database: "disconnected" });
 	}
+});
+
+app.use((error, _req, res, _next) => {
+	console.error(error);
+	const status = error.status || 500;
+	res.status(status).json({
+		message: status === 500 ? "Something went wrong. Please try again." : error.message,
+		...(error.errors && { errors: error.errors }),
+	});
 });
 
 export default app;
