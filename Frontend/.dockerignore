@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.vite
+.output
+.env
+.env.*
+!.env.example
+npm-debug.log*
