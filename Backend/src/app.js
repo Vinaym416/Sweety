@@ -6,8 +6,17 @@ import reportRoutes from "./routes/reportRoutes.js";
 import readingRoutes from "./routes/readingRoutes.js";
 
 const app = express();
+const allowedClientOrigins = new Set(
+	(process.env.CLIENT_URL || "http://localhost:5173")
+		.split(",")
+		.map((origin) => origin.trim()),
+);
 
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+app.use(cors({
+	origin: (origin, callback) => {
+		callback(null, !origin || allowedClientOrigins.has(origin));
+	},
+}));
 app.use(express.json());
 app.use("/auth", authRoutes);
 app.use("/readings", readingRoutes);

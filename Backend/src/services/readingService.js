@@ -6,6 +6,7 @@ import {
 	findReadingsInRange,
 	updateReading as saveReading,
 } from "../models/reading.js";
+import { invalidateUserReportCache } from "./reportCache.js";
 
 const maxReadingsPerDay = 4;
 
@@ -59,7 +60,9 @@ export async function getReadings(userId, from, to, page, limit) {
 export async function createReading(userId, input) {
 	await assertDailyRules(userId, input);
 	try {
-		return await insertReading({ userId, ...input });
+		const reading = await insertReading({ userId, ...input });
+		await invalidateUserReportCache(userId);
+		return reading;
 	} catch (error) {
 		if (error.code === "23505") {
 			throw httpError(422, "A reading for this time slot already exists on this date.", {
@@ -76,7 +79,9 @@ export async function updateReading(userId, id, input) {
 	}
 	await assertDailyRules(userId, input, id);
 	try {
-		return await saveReading({ userId, id, ...input });
+		const reading = await saveReading({ userId, id, ...input });
+		if (reading) await invalidateUserReportCache(userId);
+		return reading;
 	} catch (error) {
 		if (error.code === "23505") {
 			throw httpError(422, "A reading for this time slot already exists on this date.", {
@@ -91,4 +96,5 @@ export async function deleteReading(userId, id) {
 	if (!(await removeReading(userId, id))) {
 		throw httpError(404, "This reading no longer exists.");
 	}
+	await invalidateUserReportCache(userId);
 }

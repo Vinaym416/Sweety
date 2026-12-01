@@ -41,6 +41,19 @@ export async function findReadingsInRange(userId, from, to) {
 	return rows;
 }
 
+export async function findUsersWithFewerThanFourReadings(date) {
+	const { rows } = await pool.query(
+		`SELECT users.id AS "userId", COUNT(readings.id)::int AS "readingCount"
+		 FROM users
+		 LEFT JOIN readings ON readings.user_id = users.id AND readings.date = $1
+		 GROUP BY users.id
+		 HAVING COUNT(readings.id) < 4
+		 ORDER BY users.id`,
+		[date],
+	);
+	return rows;
+}
+
 export async function findReadingsPage(userId, from, to, limit, offset) {
 	const filter = `user_id = $1
 		AND ($2::date IS NULL OR date >= $2)

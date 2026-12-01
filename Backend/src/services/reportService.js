@@ -1,4 +1,5 @@
 import { findReadingsInRange } from "../models/reading.js";
+import { cacheReport, getCachedReport } from "./reportCache.js";
 
 function summarize(readings) {
 	if (readings.length === 0) {
@@ -25,6 +26,9 @@ function getPreviousMonthRange(date) {
 }
 
 export async function getReport(userId, type, date) {
+	const { report: cached, version } = await getCachedReport(userId, type, date);
+	if (cached) return cached;
+
 	let from = date;
 	let to = date;
 	if (type === "month-to-date") {
@@ -34,5 +38,7 @@ export async function getReport(userId, type, date) {
 	}
 
 	const readings = await findReadingsInRange(userId, from, to);
-	return { from, to, summary: summarize(readings), readings };
+	const report = { from, to, summary: summarize(readings), readings };
+	await cacheReport(userId, type, date, report, version);
+	return report;
 }
