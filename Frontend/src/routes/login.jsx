@@ -20,13 +20,15 @@ export const Route = createFileRoute('/login')({
 export function LoginPage() {
     const { user, ready, login } = useAuth();
     const navigate = useNavigate();
+  const sessionExpired = typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('session') === 'expired';
     useEffect(() => {
         if (ready && user)
             navigate({ to: '/dashboard', replace: true });
     }, [ready, user, navigate]);
     if (!ready || user)
       return <FullPageLoader />;
-    return (<AuthCard title="Welcome back" subtitle="Log in to see your glucose readings." footer={<>
+    return (<AuthCard title="Welcome back" subtitle={sessionExpired ? 'Your session expired. Please log in again.' : 'Log in to see your glucose readings.'} footer={<>
           Don&apos;t have an account?{' '}
           <Link to="/register" className="font-medium text-primary hover:underline">
             Register
