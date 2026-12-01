@@ -1,6 +1,6 @@
 // Shared HTTP client for the Node.js + Express REST API.
 // Set VITE_USE_MOCK=false and VITE_API_BASE_URL in .env to use the real backend.
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
 const TOKEN_KEY = 'sweety_token';
 export const tokenStorage = {
@@ -17,7 +17,9 @@ export class ApiError extends Error {
     }
 }
 export async function request(path, { method = 'GET', body, auth = true, params } = {}) {
-    const url = new URL(`${API_BASE_URL}${path}`);
+    const baseUrl = API_BASE_URL.replace(/\/+$/, '');
+    const endpoint = path.replace(/^\/+/, '');
+    const url = new URL(`${baseUrl}/${endpoint}`);
     if (params)
         Object.entries(params).forEach(([k, v]) => v != null && url.searchParams.set(k, v));
     const headers = { 'Content-Type': 'application/json' };
