@@ -2,6 +2,7 @@ import {
 	createReading as insertReading,
 	deleteReading as removeReading,
 	findReadingById,
+	findReadingsPage,
 	findReadingsInRange,
 	updateReading as saveReading,
 } from "../models/reading.js";
@@ -27,8 +28,32 @@ async function assertDailyRules(userId, { date, slot }, editingId = null) {
 	}
 }
 
-export function getReadings(userId, from, to) {
-	return findReadingsInRange(userId, from, to);
+export async function getReadings(userId, from, to, page, limit) {
+	if (page == null && limit == null) {
+		return findReadingsInRange(userId, from, to);
+	}
+
+	const currentPage = page ?? 1;
+	const pageSize = limit ?? 20;
+	const { readings, total } = await findReadingsPage(
+		userId,
+		from,
+		to,
+		pageSize,
+		(currentPage - 1) * pageSize,
+	);
+	const totalPages = Math.ceil(total / pageSize);
+	return {
+		data: readings,
+		pagination: {
+			page: currentPage,
+			limit: pageSize,
+			total,
+			totalPages,
+			hasNext: currentPage < totalPages,
+			hasPrevious: currentPage > 1 && total > 0,
+		},
+	};
 }
 
 export async function createReading(userId, input) {

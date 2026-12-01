@@ -8,10 +8,29 @@ const dateValidator = (field) =>
 		.custom((value) => value <= new Date().toISOString().slice(0, 10))
 		.withMessage("Future dates are not allowed.");
 
+const queryDateValidator = (name) =>
+	query(name)
+		.optional()
+		.isISO8601({ strict: true, strictSeparator: true })
+		.withMessage("Enter a valid date.")
+		.bail()
+		.custom((value) => value <= new Date().toISOString().slice(0, 10))
+		.withMessage("Future dates are not allowed.");
+
 export const rangeValidators = [
-	dateValidator(query("from")),
-	dateValidator(query("to")),
-	query("to").custom((to, { req }) => to >= req.query.from).withMessage("End date must be on or after start date."),
+	queryDateValidator("from"),
+	queryDateValidator("to"),
+	query("to")
+		.custom((to, { req }) => Boolean(to) === Boolean(req.query.from))
+		.withMessage("Provide both from and to dates."),
+	query("to")
+		.custom((to, { req }) => !to || !req.query.from || to >= req.query.from)
+		.withMessage("End date must be on or after start date."),
+];
+
+export const paginationValidators = [
+	query("page").optional().isInt({ min: 1 }).withMessage("Page must be a positive integer."),
+	query("limit").optional().isInt({ min: 1, max: 100 }).withMessage("Limit must be between 1 and 100."),
 ];
 
 export const readingValidators = [

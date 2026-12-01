@@ -1,7 +1,9 @@
 import * as readingService from "../services/readingService.js";
 
 export async function list(req, res) {
-	res.json(await readingService.getReadings(req.userId, req.query.from, req.query.to));
+	const page = req.query.page == null ? undefined : Number(req.query.page);
+	const limit = req.query.limit == null ? undefined : Number(req.query.limit);
+	res.json(await readingService.getReadings(req.userId, req.query.from, req.query.to, page, limit));
 }
 
 export async function create(req, res) {

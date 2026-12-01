@@ -41,6 +41,27 @@ export async function findReadingsInRange(userId, from, to) {
 	return rows;
 }
 
+export async function findReadingsPage(userId, from, to, limit, offset) {
+	const filter = `user_id = $1
+		AND ($2::date IS NULL OR date >= $2)
+		AND ($3::date IS NULL OR date <= $3)`;
+	const [countResult, readingsResult] = await Promise.all([
+		pool.query(`SELECT COUNT(*)::int AS total FROM readings WHERE ${filter}`, [userId, from, to]),
+		pool.query(
+			`SELECT ${readingColumns} FROM readings WHERE ${filter}
+			 ORDER BY date, CASE slot
+				 WHEN 'morning_fasting' THEN 1
+				 WHEN 'after_breakfast' THEN 2
+				 WHEN 'after_lunch' THEN 3
+				 WHEN 'after_dinner' THEN 4
+			 END
+			 LIMIT $4 OFFSET $5`,
+			[userId, from, to, limit, offset],
+		),
+	]);
+	return { readings: readingsResult.rows, total: countResult.rows[0].total };
+}
+
 export async function findReadingById(userId, id) {
 	const { rows } = await pool.query(
 		`SELECT ${readingColumns} FROM readings WHERE user_id = $1 AND id = $2`,

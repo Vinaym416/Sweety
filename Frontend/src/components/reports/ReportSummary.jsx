@@ -1,8 +1,9 @@
 import StateMessage from '@/components/common/StateMessage';
 import SummaryCards from '@/components/readings/SummaryCards';
+import PaginatedReportReadings from '@/components/reports/PaginatedReportReadings';
 import { GLUCOSE_UNIT, getSlotLabel } from '@/constants/readings';
 import { formatShortDate } from '@/utils/date';
-export default function ReportSummary({ title, rangeLabel, report, showReadings = false, emptyMessage, stackOnMobile = false }) {
+export default function ReportSummary({ title, rangeLabel, report, showReadings = false, showPagedReadings = false, emptyMessage, stackOnMobile = false }) {
     const hasData = report.summary.total > 0;
     return (<section aria-label={title} className="space-y-4">
       <div>
@@ -25,6 +26,7 @@ export default function ReportSummary({ title, rangeLabel, report, showReadings 
                   </li>))}
               </ul>
             </div>)}
+          {showPagedReadings && <PaginatedReportReadings key={`${report.from}-${report.to}`} from={report.from} to={report.to}/>}
         </>) : (<StateMessage type="empty" title="No readings yet" message={emptyMessage || `There are no readings between ${formatShortDate(report.from)} and ${formatShortDate(report.to)}.`}/>)}
     </section>);
 }

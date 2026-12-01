@@ -3,6 +3,7 @@ import authMiddleware from "../middleware/authMiddleware.js";
 import * as readingController from "../controllers/readingController.js";
 import {
 	idValidator,
+	paginationValidators,
 	rangeValidators,
 	readingValidators,
 	validateReadingRequest,
@@ -11,7 +12,7 @@ import {
 const router = Router();
 
 router.use(authMiddleware);
-router.get("/", rangeValidators, validateReadingRequest, readingController.list);
+router.get("/", [...rangeValidators, ...paginationValidators], validateReadingRequest, readingController.list);
 router.post("/", readingValidators, validateReadingRequest, readingController.create);
 router.put("/:id", [...idValidator, ...readingValidators], validateReadingRequest, readingController.update);
 router.delete("/:id", idValidator, validateReadingRequest, readingController.remove);

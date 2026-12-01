@@ -26,6 +26,28 @@ export async function getReadingsInRange(from, to) {
     const { readings } = loadDb();
     return sortReadings(readings.filter((r) => r.userId === userId && r.date >= from && r.date <= to));
 }
+export async function getReadingsPage(from, to, page = 1, limit = 20) {
+    if (!USE_MOCK)
+        return request('/readings', { params: { from, to, page, limit } });
+    await mockDelay();
+    const userId = getCurrentUserId();
+    const { readings } = loadDb();
+    const filtered = sortReadings(readings.filter((r) => r.userId === userId && r.date >= from && r.date <= to));
+    const total = filtered.length;
+    const totalPages = Math.ceil(total / limit);
+    const start = (page - 1) * limit;
+    return {
+        data: filtered.slice(start, start + limit),
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages,
+            hasNext: page < totalPages,
+            hasPrevious: page > 1 && total > 0,
+        },
+    };
+}
 export function getReadingsByDate(date) {
     return getReadingsInRange(date, date);
 }
