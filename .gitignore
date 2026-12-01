@@ -24,3 +24,4 @@ coverage
 Thumbs.db
 desktop.ini
 *.swp
+Backend/scripts/seed-readings.js

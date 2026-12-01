@@ -37,10 +37,10 @@ function ReportsPage() {
         content = (<ReportSummary title="Daily report" rangeLabel={formatLongDate(selectedDate)} report={reports.daily} showReadings emptyMessage={`No readings were recorded on ${formatShortDate(selectedDate)}.`}/>);
     }
     else if (tab === 'monthToDate') {
-        content = (<ReportSummary title="Month-to-date report" rangeLabel={`${formatShortDate(reports.monthToDate.from)} – ${formatShortDate(reports.monthToDate.to)}`} report={reports.monthToDate}/>);
+        content = (<ReportSummary title="Month-to-date report" rangeLabel={`${formatShortDate(reports.monthToDate.from)} – ${formatShortDate(reports.monthToDate.to)}`} report={reports.monthToDate} stackOnMobile/>);
     }
     else {
-        content = (<ReportSummary title={`Previous month report · ${formatMonth(reports.previousMonth.from)}`} rangeLabel={`${formatShortDate(reports.previousMonth.from)} – ${formatShortDate(reports.previousMonth.to)}`} report={reports.previousMonth} emptyMessage={`No readings were recorded in ${formatMonth(reports.previousMonth.from)}.`}/>);
+        content = (<ReportSummary title={`Previous month report · ${formatMonth(reports.previousMonth.from)}`} rangeLabel={`${formatShortDate(reports.previousMonth.from)} – ${formatShortDate(reports.previousMonth.to)}`} report={reports.previousMonth} emptyMessage={`No readings were recorded in ${formatMonth(reports.previousMonth.from)}.`} stackOnMobile/>);
     }
     return (<>
       <PageHeader title="Reports" description="Summaries based on the selected date." actions={<DateSelector id="reports-date" value={selectedDate} onChange={setSelectedDate}/>}/>

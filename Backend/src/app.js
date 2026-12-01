@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import { pool } from "./config/database.js";
 import authRoutes from "./routes/authRoutes.js";
+import reportRoutes from "./routes/reportRoutes.js";
 import readingRoutes from "./routes/readingRoutes.js";
 
 const app = express();
@@ -10,6 +11,7 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());
 app.use("/auth", authRoutes);
 app.use("/readings", readingRoutes);
+app.use("/reports", reportRoutes);
 
 app.get("/health", async (_req, res) => {
 	try {
