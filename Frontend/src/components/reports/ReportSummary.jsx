@@ -1,9 +1,10 @@
 import StateMessage from '@/components/common/StateMessage';
 import SummaryCards from '@/components/readings/SummaryCards';
+import MonthlyReadingsChart from '@/components/reports/MonthlyReadingsChart';
 import PaginatedReportReadings from '@/components/reports/PaginatedReportReadings';
 import { GLUCOSE_UNIT, getSlotLabel } from '@/constants/readings';
 import { formatShortDate } from '@/utils/date';
-export default function ReportSummary({ title, rangeLabel, report, showReadings = false, showPagedReadings = false, emptyMessage, stackOnMobile = false }) {
+export default function ReportSummary({ title, rangeLabel, report, showReadings = false, showPagedReadings = false, showMonthlyChart = false, emptyMessage, stackOnMobile = false }) {
     const hasData = report.summary.total > 0;
     return (<section aria-label={title} className="space-y-4">
       <div>
@@ -13,6 +14,7 @@ export default function ReportSummary({ title, rangeLabel, report, showReadings 
 
       {hasData ? (<>
           <SummaryCards summary={report.summary} stackOnMobile={stackOnMobile}/>
+          {showMonthlyChart && <MonthlyReadingsChart report={report} title={title}/>}
           {showReadings && (<div className="overflow-hidden rounded-2xl border border-border bg-card">
               <h3 className="border-b border-border bg-muted px-4 py-3 text-sm font-semibold text-foreground">
                 Readings

@@ -37,14 +37,14 @@ function ReportsPage() {
         content = (<ReportSummary title="Daily report" rangeLabel={formatLongDate(selectedDate)} report={reports.daily} showReadings emptyMessage={`No readings were recorded on ${formatShortDate(selectedDate)}.`}/>);
     }
     else if (tab === 'monthToDate') {
-        content = (<ReportSummary title="Month-to-date report" rangeLabel={`${formatShortDate(reports.monthToDate.from)} – ${formatShortDate(reports.monthToDate.to)}`} report={reports.monthToDate}  showPagedReadings/>);
+        content = (<ReportSummary title="Month-to-date report" rangeLabel={`${formatShortDate(reports.monthToDate.from)} – ${formatShortDate(reports.monthToDate.to)}`} report={reports.monthToDate} showMonthlyChart showPagedReadings/>);
     }
     else {
-        content = (<ReportSummary title={`Previous month report · ${formatMonth(reports.previousMonth.from)}`} rangeLabel={`${formatShortDate(reports.previousMonth.from)} – ${formatShortDate(reports.previousMonth.to)}`} report={reports.previousMonth} emptyMessage={`No readings were recorded in ${formatMonth(reports.previousMonth.from)}.`}  showPagedReadings/>);
+        content = (<ReportSummary title={`Previous month report · ${formatMonth(reports.previousMonth.from)}`} rangeLabel={`${formatShortDate(reports.previousMonth.from)} – ${formatShortDate(reports.previousMonth.to)}`} report={reports.previousMonth} emptyMessage={`No readings were recorded in ${formatMonth(reports.previousMonth.from)}.`} showMonthlyChart showPagedReadings/>);
     }
     return (<>
-      <PageHeader title="Reports" description="Summaries based on the selected date." actions={<DateSelector id="reports-date" value={selectedDate} onChange={setSelectedDate}/>}/>
-      <div className="mb-6 overflow-x-auto">
+        <PageHeader title="Reports" description={"Summaries based on the selected date."} className="mb-0" actions={<div className="hidden sm:flex"><DateSelector id="reports-date" value={selectedDate} onChange={setSelectedDate}/></div>}/>
+            <div className="mb-3 overflow-x-auto">
         <ReportTabs active={tab} onChange={setTab}/>
       </div>
       {content}

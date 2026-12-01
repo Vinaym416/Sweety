@@ -33,5 +33,6 @@ export default defineConfig({
 	},
 	optimizeDeps: {
 		noDiscovery: true,
+		include: ["recharts", "lodash/get"],
 	},
 });
