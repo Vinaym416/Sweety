@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { LogOut } from 'lucide-react';
 import Logo from '@/components/common/Logo';
-import { NAV_ITEMS } from './navItems';
+import { getNavItems } from './navItems';
 const linkBase = 'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200';
 export default function Sidebar({ user, onLogout }) {
     return (<aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-muted lg:flex">
@@ -9,7 +9,7 @@ export default function Sidebar({ user, onLogout }) {
         <Logo />
       </div>
       <nav aria-label="Main" className="flex-1 space-y-1 px-3">
-        {NAV_ITEMS.filter(({ to }) => to !== '/profile').map(({ to, label, icon: Icon }) => (<Link key={to} to={to} className={`${linkBase} text-muted-foreground hover:translate-x-0.5 hover:bg-card hover:text-foreground`} activeProps={{
+        {getNavItems(user?.role).filter(({ to }) => to !== '/profile').map(({ to, label, icon: Icon }) => (<Link key={to} to={to} className={`${linkBase} text-muted-foreground hover:translate-x-0.5 hover:bg-card hover:text-foreground`} activeProps={{
                 className: `${linkBase} bg-card text-primary shadow-sm before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-linear-to-b before:from-primary before:to-secondary`,
             }}>
             <Icon className="h-5 w-5" aria-hidden="true"/>

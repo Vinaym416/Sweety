@@ -6,14 +6,66 @@ Sweety is a blood glucose tracker with a React frontend, an Express API, Postgre
 
 - Node.js 22 or later
 - npm
-- Docker Desktop with Docker Compose, or local PostgreSQL 16 and Redis 7 installations
+- For the simple local setup: PostgreSQL 16 installed on your computer
+- For the complete Docker setup: Docker Desktop with Docker Compose
+- Redis 7 is included in the Docker setup, but is not required for local development
 
-## Quick Start with Docker
+## Option 1: Simple Local Setup (No Docker or Redis)
 
-Follow these steps in order from PowerShell.
+This option runs the frontend and API directly on your computer. You need PostgreSQL, but you do not need Docker or Redis.
 
-1. Start Docker Desktop and wait until it reports that the engine is running.
-2. From the repository root, optionally set your computer's Wi-Fi IPv4 address if you will open the app on a phone. Get the address from `ipconfig` under the Wi-Fi adapter. Omit this line for desktop-only use.
+1. Start PostgreSQL and create a database named `sweety`. With PostgreSQL command-line tools installed, run:
+
+```powershell
+createdb -U postgres sweety
+```
+
+You can also create the database in pgAdmin with `CREATE DATABASE sweety;`.
+
+2. Install backend dependencies and create the backend environment file:
+
+```powershell
+cd D:\Sweety\Backend
+npm ci
+Copy-Item .env.example .env
+```
+
+Edit `Backend/.env` and set `DATABASE_URL` to your PostgreSQL username and password, for example `postgresql://postgres:your_password@localhost:5432/sweety`. Set `JWT_SECRET` to a long random value. Remove or comment out the `REDIS_URL` line; without it, Redis-backed caching and reminder processing are disabled.
+
+3. Create the demo patient and sample readings:
+
+```powershell
+npm run seed:demo
+```
+
+4. Start the API in this terminal:
+
+```powershell
+npm run dev
+```
+
+5. Open a second PowerShell terminal, install frontend dependencies, and start the frontend:
+
+```powershell
+cd D:\Sweety\Frontend
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). The API runs at `http://localhost:5000`. Sign in to the seeded patient account with:
+
+- Email: `demo@sweety.app`
+- Password: `DemoPass123!`
+
+This account is for local testing only. The frontend environment file points to the local API and has mock data disabled.
+
+## Option 2: Complete Setup with Docker Compose
+
+This option runs PostgreSQL, Redis, the API, and the frontend in containers. Follow these steps in order from PowerShell.
+
+1. Start Docker Desktop and wait until its engine is running.
+2. From the repository root, optionally set your computer's Wi-Fi IPv4 address if you will open the app on a phone. Find it with `ipconfig` under the Wi-Fi adapter. Omit this step for desktop-only use:
 
 ```powershell
 cd D:\Sweety
@@ -39,53 +91,59 @@ docker compose run --build --rm backend npm run seed:demo
 - Demo email: `demo@sweety.app`
 - Demo password: `DemoPass123!`
 
+The seeded demo account is a patient account. See [Role-Based Accounts](#role-based-accounts) to create a demo doctor and assign the demo patient to them.
+
 The address shown by Vite as `172.18...` is internal to Docker; do not use it on your phone. The Compose defaults are for local development only. Set `POSTGRES_PASSWORD` and `JWT_SECRET` in a root `.env` file before using this setup beyond local testing. Check services with `docker compose ps`. Stop them with `docker compose down`; this keeps the database. Avoid `docker compose down -v` unless you intend to delete the database and Redis volumes.
 
-## Local Development
+## Role-Based Accounts
 
-### Database and Redis
+Sweety supports patient and doctor accounts. Public registration creates patient accounts only. The Patient/Doctor selector on the login page chooses which role to use for sign-in; it does not change an account's role or grant doctor access. The API checks the account's stored role, and doctor endpoints return reports only for patients assigned to that doctor.
 
-Create a PostgreSQL database named `sweety` and make sure PostgreSQL is listening on `localhost:5432`. With PostgreSQL's command-line tools installed, create it with:
+Doctor accounts must be created or promoted by an administrator after verifying the doctor's credentials outside the app. Create the doctor account first, then assign one or more existing patient accounts.
 
-```powershell
-createdb -U postgres sweety
-```
+### Create a Doctor Account
 
-You can also run `CREATE DATABASE sweety;` from pgAdmin or another PostgreSQL client. Redis is optional for local startup; run Redis on `localhost:6379` to enable the BullMQ reminder worker and Redis report cache. If Redis is not running, remove or comment out `REDIS_URL` in `Backend/.env`; without it, the reminder worker is disabled and reports use PostgreSQL directly.
-
-Copy the backend environment template and update its connection details and secret:
+Create a new doctor account after verifying the doctor's credentials outside the app:
 
 ```powershell
-cd Backend
-Copy-Item .env.example .env
+docker compose run --build --rm backend npm run create:doctor -- doctor@example.com "Doctor Name"
 ```
 
-Set `DATABASE_URL` to your PostgreSQL username, password, host, port, and database. Set `JWT_SECRET` to a long, unique secret. If Redis is running, keep `REDIS_URL=redis://localhost:6379`.
+The optional name defaults to the email name. The current script sets the password to `testpass` and prints it; this fixed password is for local development and demos only. Do not use this script as-is to create production accounts. Creating the account does not assign patients.
 
-The backend creates the `users` and `readings` tables automatically when it starts. No separate schema command is required.
-
-### Seed Demo Data
-
-Create the demo account and add up to 60 days of sample readings:
+For local development, run this command from `Backend`:
 
 ```powershell
-# Local backend (run from the repository root)
-cd Backend
-npm run seed:demo
+npm run create:doctor -- doctor@example.com "Doctor Name"
 ```
 
-For Docker, run from the repository root:
+The script creates a new doctor account only. If the email already belongs to an account, it exits with an error; use the provisioning command below to promote an existing account and assign patients.
+
+### Assign Patients to a Doctor
+
+After the doctor and patient accounts exist, assign patients. Every patient email must belong to an existing patient account:
+
+```powershell
+docker compose run --build --rm backend npm run provision:doctor -- doctor@example.com patient@example.com
+```
+
+Supply additional patient emails as extra arguments. Provisioning sets the doctor account's role to `doctor` and creates the assignments; rerunning it does not duplicate assignments. For local development, run from `Backend`:
+
+```powershell
+npm run provision:doctor -- doctor@example.com patient1@example.com patient2@example.com
+```
+
+### Create a Demo Doctor
+
+Run the demo seed first so `demo@sweety.app` exists as a patient, then create a doctor and assign that patient. From the repository root with Docker Compose:
 
 ```powershell
 docker compose run --build --rm backend npm run seed:demo
+docker compose run --build --rm backend npm run create:doctor -- doctor@sweety.local "Demo Doctor"
+docker compose run --build --rm backend npm run provision:doctor -- doctor@sweety.local demo@sweety.app
 ```
 
-Sign in with:
-
-- Email: `demo@sweety.app`
-- Password: `DemoPass123!`
-
-The seed is safe to rerun for readings: existing readings are not duplicated. Each run resets the demo account password to the default shown above. Use this account for local testing only.
+Sign in at [http://localhost:5173](http://localhost:5173), choose **Doctor**, and use `doctor@sweety.local` with the current local-demo password `testpass`. The doctor should then see `demo@sweety.app` in the assigned-patients page. For local development without Docker, run `npm run seed:demo`, `npm run create:doctor -- doctor@sweety.local "Demo Doctor"`, and `npm run provision:doctor -- doctor@sweety.local demo@sweety.app` from `Backend`.
 
 ### Run the API
 
@@ -128,3 +186,11 @@ npm test -- src/test/readingForm.test.jsx
 ```
 
 The frontend also provides `npm run lint` and `npm run build` for linting and production-build checks.
+
+## Notes
+
+For this project, I assume patients can register themselves, while doctor accounts should only be enabled after an administrator checks their details. At the moment, an administrator creates or provisions doctor accounts from the backend scripts. The app does not yet include an admin screen, OTP verification, or user notifications.
+
+If I had more time, I would make doctor onboarding easier by adding an admin page where an administrator can review a doctor's request, verify their details, approve the doctor role, and assign patients. I would also add an email one-time code during registration to confirm contact information. OTP verification would confirm the contact method, but it would not replace the administrator's approval for doctor access.
+
+I would also add optional notifications, such as reading reminders for patients and assignment updates for doctors, with settings to choose which messages to receive. An audit history for account approvals and patient assignments would make those changes easier to review. These are ideas for future work and are not features in the current version.

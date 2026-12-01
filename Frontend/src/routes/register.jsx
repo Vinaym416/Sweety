@@ -26,7 +26,7 @@ function RegisterPage() {
     }, [ready, user, navigate]);
     if (!ready || user)
       return <FullPageLoader />;
-    return (<AuthCard title="Create your account" subtitle="Start tracking your blood glucose in minutes." footer={<>
+    return (<AuthCard title="Create your account" subtitle="Create a patient account to track your blood glucose." footer={<>
           Already have an account?{' '}
           <Link to="/login" className="font-medium text-primary hover:underline">
             Login

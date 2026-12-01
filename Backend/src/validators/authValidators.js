@@ -30,7 +30,11 @@ export const registerValidators = [
 	passwordValidator(),
 ];
 
-export const loginValidators = [emailValidator(), passwordValidator()];
+export const loginValidators = [
+	emailValidator(),
+	passwordValidator(),
+	body("role").optional().isIn(["patient", "doctor"]).withMessage("Select a valid account type."),
+];
 
 export function validateRequest(req, res, next) {
 	const result = validationResult(req);

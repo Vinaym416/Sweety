@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import { pool } from "./config/database.js";
 import authRoutes from "./routes/authRoutes.js";
+import doctorRoutes from "./routes/doctorRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 import readingRoutes from "./routes/readingRoutes.js";
 
@@ -19,6 +20,7 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use("/auth", authRoutes);
+app.use("/doctor", doctorRoutes);
 app.use("/readings", readingRoutes);
 app.use("/reports", reportRoutes);
 

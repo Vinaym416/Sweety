@@ -16,7 +16,7 @@ function createToken(user) {
 function createSession(user) {
 	return {
 		token: createToken(user),
-		user: { id: user.id, fullName: user.fullName, email: user.email },
+		user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role },
 	};
 }
 
@@ -43,10 +43,13 @@ export async function register({ fullName, email, password }) {
 	}
 }
 
-export async function login({ email, password }) {
+export async function login({ email, password, role }) {
 	const user = await findUserByEmail(email.trim().toLowerCase());
 	if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
 		throw httpError(401, "Incorrect email or password.");
+	}
+	if (role && user.role !== role) {
+		throw httpError(403, `This account is not registered for ${role} sign-in.`);
 	}
 	return createSession(user);
 }

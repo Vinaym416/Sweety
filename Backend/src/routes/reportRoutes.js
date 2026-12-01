@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authMiddleware from "../middleware/authMiddleware.js";
+import authMiddleware, { requireRole } from "../middleware/authMiddleware.js";
 import * as reportController from "../controllers/reportController.js";
 import {
 	reportDateValidators,
@@ -8,7 +8,7 @@ import {
 
 const router = Router();
 
-router.use(authMiddleware, reportDateValidators, validateReportRequest);
+router.use(authMiddleware, requireRole("patient"), reportDateValidators, validateReportRequest);
 router.get("/daily", reportController.daily);
 router.get("/month-to-date", reportController.monthToDate);
 router.get("/previous-month", reportController.previousMonth);

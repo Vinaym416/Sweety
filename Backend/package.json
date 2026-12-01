@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "seed:demo": "node scripts/seed-demo.js"
+    "seed:demo": "node scripts/seed-demo.js",
+    "provision:doctor": "node scripts/provision-doctor.js",
+    "create:doctor": "node scripts/create-doctor.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

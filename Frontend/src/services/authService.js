@@ -1,7 +1,7 @@
 import { ApiError, USE_MOCK, mockDelay, request, tokenStorage } from './api';
 import { loadDb, newId, saveDb } from './mock/mockDb';
 const USER_KEY = 'sweety_user';
-const toPublicUser = (u) => ({ id: u.id, fullName: u.fullName, email: u.email });
+const toPublicUser = (u) => ({ id: u.id, fullName: u.fullName, email: u.email, role: u.role || 'patient' });
 function saveSession(token, user) {
     tokenStorage.set(token);
     window.localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -23,9 +23,9 @@ export function getCurrentUserId() {
     return user.id;
 }
 // POST /auth/login -> { token, user }
-export async function login({ email, password }) {
+export async function login({ email, password, role = 'patient' }) {
     if (!USE_MOCK) {
-        const data = await request('/auth/login', { method: 'POST', body: { email, password }, auth: false });
+        const data = await request('/auth/login', { method: 'POST', body: { email, password, role }, auth: false });
         saveSession(data.token, data.user);
         return data.user;
     }
@@ -34,6 +34,8 @@ export async function login({ email, password }) {
     const user = db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!user || user.password !== password)
         throw new ApiError('Incorrect email or password.', 401);
+    if ((user.role || 'patient') !== role)
+        throw new ApiError(`This account is not registered for ${role} sign-in.`, 403);
     const publicUser = toPublicUser(user);
     saveSession(`mock-token-${user.id}`, publicUser);
     return publicUser;
@@ -57,7 +59,7 @@ export async function register({ fullName, email, password }) {
             email: 'This email is already registered. Try logging in.',
         });
     }
-    const user = { id: newId('u'), fullName: fullName.trim(), email: normalized, password };
+    const user = { id: newId('u'), fullName: fullName.trim(), email: normalized, password, role: 'patient' };
     db.users.push(user);
     saveDb(db);
     const publicUser = toPublicUser(user);

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authMiddleware from "../middleware/authMiddleware.js";
+import authMiddleware, { requireRole } from "../middleware/authMiddleware.js";
 import * as readingController from "../controllers/readingController.js";
 import {
 	idValidator,
@@ -11,7 +11,7 @@ import {
 
 const router = Router();
 
-router.use(authMiddleware);
+router.use(authMiddleware, requireRole("patient"));
 router.get("/", [...rangeValidators, ...paginationValidators], validateReadingRequest, readingController.list);
 router.post("/", readingValidators, validateReadingRequest, readingController.create);
 router.put("/:id", [...idValidator, ...readingValidators], validateReadingRequest, readingController.update);
