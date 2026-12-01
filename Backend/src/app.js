@@ -13,9 +13,38 @@ const allowedClientOrigins = new Set(
 		.map((origin) => origin.trim()),
 );
 
+app.use((req, res, next) => {
+	const startedAt = Date.now();
+	const path = req.path.replace(/\/\d+(?=\/|$)/g, "/:id");
+	res.once("finish", () => {
+		console.info("[http]", JSON.stringify({
+			method: req.method,
+			path,
+			origin: req.get("origin") || null,
+			status: res.statusCode,
+			durationMs: Date.now() - startedAt,
+		}));
+	});
+	res.once("close", () => {
+		if (!res.writableFinished) {
+			console.warn("[http] client disconnected", JSON.stringify({
+				method: req.method,
+				path,
+				origin: req.get("origin") || null,
+				durationMs: Date.now() - startedAt,
+			}));
+		}
+	});
+	next();
+});
+
 app.use(cors({
 	origin: (origin, callback) => {
-		callback(null, !origin || allowedClientOrigins.has(origin));
+		const allowed = !origin || allowedClientOrigins.has(origin);
+		if (!allowed) {
+			console.warn("[cors] blocked origin", origin);
+		}
+		callback(null, allowed);
 	},
 }));
 app.use(express.json());
